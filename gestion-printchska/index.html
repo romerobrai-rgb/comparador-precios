@@ -1,0 +1,741 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Gestión PrintChska</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0B7A6E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: app de una columna (máx. 640px), cabecera fija con líneas de capa, navegación inferior tipo app móvil */
+:root{
+  --bg:#F2F5F4; --surface:#FFFFFF; --sunk:#E8EEEC; --ink:#14201E; --muted:#5A6A67; --line:#D6DFDC;
+  --accent:#0B7A6E; --accent-ink:#FFFFFF; --accent-soft:#D5EEEA;
+  --pos:#1D7F46; --neg:#B83C28; --warn:#A86A12; --personal:#7A4FB5; --personal-soft:#ECE3F7;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:12px; --nav-h:64px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1514; --surface:#162120; --sunk:#1D2A28; --ink:#E4EEEB; --muted:#93A6A2; --line:#283735;
+  --accent:#3CC2B0; --accent-ink:#06201C; --accent-soft:#183B36;
+  --pos:#55C98A; --neg:#F0806A; --warn:#E3AE55; --personal:#B795EA; --personal-soft:#2D2440; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0E1514; --surface:#162120; --sunk:#1D2A28; --ink:#E4EEEB; --muted:#93A6A2; --line:#283735;
+  --accent:#3CC2B0; --accent-ink:#06201C; --accent-soft:#183B36;
+  --pos:#55C98A; --neg:#F0806A; --warn:#E3AE55; --personal:#B795EA; --personal-soft:#2D2440; color-scheme:dark;}
+
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Cabecera */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;padding-block:12px}
+.logo{width:34px;height:34px;flex:none;border-radius:9px;background:var(--accent);position:relative;overflow:hidden}
+.logo::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.28) 3px 4px)}
+.brand{min-width:0}
+.brand h1{font-size:19px;font-weight:800;line-height:1.1}
+.brand h1 span{color:var(--accent)}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.sync{margin-left:auto;font-size:11px;color:var(--muted);text-align:right;white-space:nowrap}
+.sync i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:5px;vertical-align:1px}
+.sync.ok i{background:var(--pos)} .sync.warn i{background:var(--warn)}
+
+main{padding-bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom,0px))}
+main .wrap{display:flex;flex-direction:column;gap:18px;padding-block:18px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sec-h h2{font-size:21px;font-weight:800}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.banner{background:var(--sunk);border-radius:var(--r);padding:10px 12px;font-size:13px;color:var(--muted)}
+
+/* Recupero */
+.recover{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.recover .big{font-size:34px;font-weight:700;line-height:1}
+.bar{height:14px;border-radius:7px;background:var(--sunk);overflow:hidden;position:relative}
+.bar>b{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--accent) 0 5px,color-mix(in srgb,var(--accent) 82%,var(--surface)) 5px 6px);border-radius:7px;transition:width .5s}
+.bar.done>b{background:var(--pos)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv div{min-width:0}
+.kv dt{font-size:12px;color:var(--muted)}
+.kv dd{margin:0;font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .warnc{color:var(--warn)}
+
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-width:0}
+.stat .l{font-size:12px;color:var(--muted)}
+.stat .v{font-family:var(--f-num);font-weight:700;font-size:18px;margin-top:2px;overflow-wrap:anywhere}
+
+/* Listas */
+.list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-top:1px solid var(--line);text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;cursor:pointer}
+.row:first-child{border-top:0}
+.row:hover{background:var(--sunk)}
+.row .t{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.row .s{font-size:12.5px;color:var(--muted);grid-column:1;min-width:0}
+.row .r{text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.row .rs{text-align:right;font-size:12px;font-family:var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--sunk);color:var(--muted);margin-right:6px;vertical-align:1px}
+.chip.personal{background:var(--personal-soft);color:var(--personal)}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:22px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center}
+.empty b{color:var(--ink);font-family:var(--f-display);font-size:17px}
+
+/* Botones */
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:600;cursor:pointer;background:var(--sunk);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:none;border:1px solid var(--line)}
+.btn.danger{background:none;color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 40%,transparent)}
+.btn.danger.armed{background:var(--neg);color:#fff}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns .btn{flex:1 1 auto}
+
+/* Formularios */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid2,.grid3{align-items:end}
+label.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+label.f>span{font-size:12px;color:var(--muted);font-weight:500}
+label.f>span em{font-style:normal;opacity:.75}
+.in{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:10px 11px;min-height:44px;font-size:16px}
+.in:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.unit{position:relative}
+.unit .in{padding-right:44px}
+.unit u{position:absolute;right:10px;top:50%;transform:translateY(-50%);text-decoration:none;font-size:12px;color:var(--muted);pointer-events:none;font-family:var(--f-num)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:none;border-radius:8px;padding:9px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg button.p[aria-pressed="true"]{color:var(--personal)}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+legend{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0;margin-bottom:8px}
+
+/* Ticket de costo */
+.ticket{background:var(--sunk);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px}
+.ticket .ln{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.ticket .ln span:last-child{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.ticket hr{border:0;border-top:1px dashed var(--line);margin:4px 0;width:100%}
+.ticket .tot{font-weight:700;font-size:15px}
+.ticket .price{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:4px}
+.ticket .price b{font-family:var(--f-num);font-size:26px;color:var(--accent)}
+
+/* Navegación inferior */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.tabs .in-nav{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav-h)}
+nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer}
+nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+
+.fab{position:fixed;z-index:19;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:16px;border:0;background:var(--accent);color:var(--accent-ink);font-size:30px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+@media (min-width:700px){.fab{right:calc(50% - 320px + 16px)}}
+
+/* Hoja inferior */
+.sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(5,12,11,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}
+.sheet h3{font-size:20px;font-weight:800}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 86px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.filters button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea.in{min-height:120px;font-family:var(--f-num);font-size:12px}
+@media (max-width:380px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.recover .big{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="logo" aria-hidden="true"></div>
+  <div class="brand"><h1>Gestión <span>PrintChska</span></h1><small>Ventas, costos e inversión 3D</small></div>
+  <div class="sync" id="sync"><i></i>Cargando…</div>
+</div></header>
+
+<main><div class="wrap" id="view"></div></main>
+
+<button class="fab" id="fab" type="button" aria-label="Agregar">+</button>
+
+<nav class="tabs" aria-label="Secciones"><div class="in-nav" id="tabs">
+  <button type="button" data-tab="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button type="button" data-tab="ventas"><svg viewBox="0 0 24 24"><path d="M4 4h2l2.4 11h10.2L21 7H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Ventas</button>
+  <button type="button" data-tab="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11v6M8 14h2M12 14h2M8 17h2M12 17h2"/></svg>Calculadora</button>
+  <button type="button" data-tab="inversiones"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Inversión</button>
+  <button type="button" data-tab="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</div></nav>
+
+<div id="sheetRoot"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+(function(){
+"use strict";
+/* ---------- utilidades ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => Array.from(el.querySelectorAll(s));
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtMoney = new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0});
+const money = n => fmtMoney.format(Math.round(Number(n)||0));
+const pct = n => (isFinite(n) ? (Math.round(n*10)/10).toLocaleString("es-AR") : "0") + "%";
+const num = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return isFinite(n) ? n : 0; };
+const newId = p => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fdate = s => { if(!s) return ""; const [y,m,d] = s.split("-"); return `${d}/${m}/${y.slice(2)}`; };
+const LS_KEY = "printchska-v1", LS_TAB = "printchska-tab";
+const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
+
+const DEFAULT_CONFIG = {
+  filamentoKg: 22000,   // $ por kg de filamento
+  kwh: 160,             // $ por kWh
+  watts: 120,           // consumo promedio de la impresora (W)
+  maquinaValor: 650000, // valor de la impresora para amortizar
+  vidaUtilHs: 5000,     // horas de vida útil estimadas
+  manoObraHora: 3000,   // $ por hora de trabajo manual
+  fallas: 10,           // % de margen por impresiones fallidas
+  margen: 100,          // % de ganancia sobre el costo
+  comision: 0           // % de comisión de plataforma / medio de pago
+};
+const INV_TIPOS = {maquina:"Máquina", filamento:"Filamento", luz:"Luz", insumos:"Insumos", otro:"Otro"};
+
+const S = { config:{...DEFAULT_CONFIG}, inv:[], prod:[], ventas:[], status:"loading", loaded:false, mode:null };
+let tab = lsGet(LS_TAB) || "inicio";
+let ventasFiltro = "todas";
+let calc = null; // borrador de la calculadora
+
+/* ---------- cálculo de costos 3D ---------- */
+function calcular(p, cfg = S.config){
+  const horas = num(p.horas) + num(p.minutos)/60;
+  const material = num(p.gramos)/1000 * num(cfg.filamentoKg);
+  const energia = horas * num(cfg.watts)/1000 * num(cfg.kwh);
+  const desgaste = num(cfg.vidaUtilHs) > 0 ? horas * num(cfg.maquinaValor)/num(cfg.vidaUtilHs) : 0;
+  const insumos = num(p.insumos);
+  const manoObra = num(p.postHoras) * num(cfg.manoObraHora);
+  const subtotal = material + energia + desgaste + insumos + manoObra;
+  const fallas = subtotal * num(cfg.fallas)/100;
+  const costo = subtotal + fallas;
+  const margen = p.margen !== undefined && p.margen !== "" ? num(p.margen) : num(cfg.margen);
+  const precioBase = costo * (1 + margen/100);
+  const com = num(cfg.comision);
+  const precio = com > 0 && com < 100 ? precioBase / (1 - com/100) : precioBase;
+  return {horas, material, energia, desgaste, insumos, manoObra, fallas, costo, margen, precio, ganancia: precio*(1-com/100) - costo};
+}
+
+/* ---------- métricas ---------- */
+function invPagado(i){ return num(i.cuotas) > 0 ? num(i.montoCuota) * Math.min(num(i.pagadas), num(i.cuotas)) : num(i.monto); }
+function invTotal(i){ return num(i.cuotas) > 0 ? num(i.montoCuota) * num(i.cuotas) : num(i.monto); }
+function ventaCalc(v){
+  const cant = Math.max(num(v.cantidad), 0);
+  const personal = v.tipo === "personal";
+  const precio = personal ? 0 : num(v.precioUnit);
+  const neto = precio * cant * (1 - num(v.comision)/100);
+  const costo = num(v.costoUnit) * cant;
+  return {cant, personal, bruto: precio*cant, neto, costo, ganancia: personal ? 0 : neto - costo};
+}
+function metricas(){
+  let invertido = 0, comprometido = 0;
+  S.inv.forEach(i => { invertido += invPagado(i); comprometido += invTotal(i); });
+  let cobrado = 0, ganancia = 0, nVentas = 0, unidades = 0, personalCosto = 0, nPersonal = 0, costoVentas = 0;
+  S.ventas.forEach(v => { const c = ventaCalc(v);
+    if(c.personal){ personalCosto += c.costo; nPersonal += c.cant; }
+    else { cobrado += c.neto; ganancia += c.ganancia; nVentas++; unidades += c.cant; costoVentas += c.costo; } });
+  const recupero = invertido > 0 ? cobrado / invertido * 100 : 0;
+  return {invertido, comprometido, pendiente: comprometido - invertido, cobrado, ganancia, nVentas, unidades, personalCosto, nPersonal, costoVentas, recupero, falta: Math.max(invertido - cobrado, 0)};
+}
+
+/* ---------- almacenamiento ---------- */
+const Store = {
+  col:null,
+  async init(){
+    let db = null, user = null;
+    try { if(window.claude && typeof window.claude.use === "function"){ [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } } catch(e){}
+    let id = null;
+    try { id = user ? await user.id() : null; } catch(e){}
+    if(db && id){
+      S.mode = "db";
+      try { this.col = db.collection("data/users/" + id); } catch(e){ this.col = null; }
+      if(this.col){ this.subscribe(); return; }
+    }
+    S.mode = "local"; this.loadLocal(); S.status = "local"; S.loaded = true; render();
+  },
+  subscribe(){
+    const timer = setTimeout(() => { if(S.status === "loading"){ S.status = "slow"; renderSync(); } }, 10000);
+    this.col.onSnapshot(snap => {
+      if(!snap.metadata.fromCache){ clearTimeout(timer); S.status = "ok"; }
+      const st = {config:{...DEFAULT_CONFIG}, inv:[], prod:[], ventas:[]};
+      snap.docs.forEach(d => { const x = d.data(); if(!x) return;
+        if(d.id === "config") Object.assign(st.config, x.v || {});
+        else if(x.k && Array.isArray(st[x.k])) st[x.k].push({...(x.v||{}), id:d.id}); });
+      S.config = st.config; S.inv = st.inv; S.prod = st.prod; S.ventas = st.ventas; S.loaded = true;
+      render();
+    }, err => { clearTimeout(timer); S.status = "error"; S.loaded = true; S.err = err && err.code; render(); });
+  },
+  loadLocal(){
+    try { const raw = lsGet(LS_KEY); if(raw){ const d = JSON.parse(raw);
+      S.config = {...DEFAULT_CONFIG, ...(d.config||{})}; S.inv = d.inv||[]; S.prod = d.prod||[]; S.ventas = d.ventas||[]; } } catch(e){}
+  },
+  saveLocal(){ lsSet(LS_KEY, JSON.stringify({config:S.config, inv:S.inv, prod:S.prod, ventas:S.ventas})); },
+  async put(kind, obj){
+    const id = obj.id || newId(kind); const v = {...obj}; delete v.id;
+    const arr = S[kind]; const i = arr.findIndex(x => x.id === id);
+    if(i >= 0) arr[i] = {...v, id}; else arr.push({...v, id});
+    render();
+    if(S.mode === "db" && this.col){
+      try { await this.col.doc(id).set({k:kind, v}); }
+      catch(e){ toast(e && e.code === "quota_exceeded" ? "Sin espacio para guardar. Borrá registros viejos." : "No se pudo guardar. Revisá la conexión e intentá de nuevo."); }
+    } else this.saveLocal();
+    return id;
+  },
+  async del(kind, id){
+    S[kind] = S[kind].filter(x => x.id !== id); render();
+    if(S.mode === "db" && this.col){ try { await this.col.doc(id).delete(); } catch(e){ toast("No se pudo borrar. Intentá de nuevo."); } }
+    else this.saveLocal();
+  },
+  async saveConfig(){
+    if(S.mode === "db" && this.col){ try { await this.col.doc("config").set({v:{...S.config}}); toast("Ajustes guardados"); } catch(e){ toast("No se pudieron guardar los ajustes."); } }
+    else { this.saveLocal(); toast("Ajustes guardados"); }
+    render();
+  }
+};
+
+/* ---------- UI general ---------- */
+let toastT;
+function toast(msg){
+  let el = $(".toast"); if(!el){ el = document.createElement("div"); el.className = "toast"; el.setAttribute("role","status"); document.body.appendChild(el); }
+  el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2600);
+}
+function renderSync(){
+  const el = $("#sync"); const m = {
+    loading:["", "Cargando…"], ok:["ok","Guardado en tu cuenta"], local:["warn","Solo en este equipo"],
+    slow:["warn","Sin conexión aún"], error:["warn","Error al sincronizar"]}[S.status] || ["",""];
+  el.className = "sync " + m[0]; el.innerHTML = "<i></i>" + esc(m[1]);
+}
+function setTab(t){ tab = t; lsSet(LS_TAB, t); render(true); window.scrollTo(0,0); }
+
+function render(full){
+  renderSync();
+  $$("#tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+  const fab = $("#fab"); fab.hidden = tab === "ajustes" || tab === "calc";
+  fab.setAttribute("aria-label", tab === "inversiones" ? "Agregar inversión" : "Registrar venta");
+  const view = $("#view");
+  if(tab === "calc"){
+    // no pisar lo que se está escribiendo en la calculadora
+    if(full || !$("#calcForm")) view.innerHTML = viewCalc();
+    updateCalc(); renderProdList(); return;
+  }
+  const fn = {inicio:viewInicio, ventas:viewVentas, inversiones:viewInv, ajustes:viewAjustes}[tab] || viewInicio;
+  if(tab === "ajustes" && !full && $("#cfgForm") && $("#cfgForm").contains(document.activeElement)) return;
+  view.innerHTML = fn();
+}
+
+function loadingNote(){ return S.loaded ? "" : `<div class="banner">Cargando tus datos…</div>`; }
+function statusNote(){
+  if(S.status === "slow") return `<div class="banner">Todavía no pudimos conectar con tu cuenta. Lo que ves puede no estar actualizado.</div>`;
+  if(S.status === "error") return `<div class="banner">No se pudo leer tu información guardada. Recargá la página más tarde.</div>`;
+  return "";
+}
+
+/* ---------- Inicio ---------- */
+function viewInicio(){
+  const m = metricas(); const r = Math.min(m.recupero, 100);
+  const done = m.invertido > 0 && m.cobrado >= m.invertido;
+  const ult = [...S.ventas].sort((a,b) => (b.fecha||"").localeCompare(a.fecha||"") || (b.id > a.id ? 1 : -1)).slice(0,5);
+  const sinNada = !S.inv.length && !S.ventas.length && S.loaded;
+  return `${loadingNote()}${statusNote()}
+  <section class="recover" aria-label="Recupero de inversión">
+    <div class="sec-h"><span class="eyebrow">Recupero de inversión</span>${done ? `<span class="chip acc">¡Recuperada!</span>` : ""}</div>
+    <div><span class="big num">${pct(m.recupero)}</span> <span class="muted">recuperado</span></div>
+    <div class="bar ${done?"done":""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r)}"><b style="width:${r}%"></b></div>
+    <dl class="kv">
+      <div><dt>Invertido (pagado)</dt><dd>${money(m.invertido)}</dd></div>
+      <div><dt>Cobrado en ventas</dt><dd class="pos">${money(m.cobrado)}</dd></div>
+      <div><dt>${done ? "Excedente" : "Falta recuperar"}</dt><dd class="${done?"pos":"warnc"}">${money(done ? m.cobrado - m.invertido : m.falta)}</dd></div>
+      <div><dt>Cuotas por pagar</dt><dd>${money(m.pendiente)}</dd></div>
+    </dl>
+  </section>
+  <section class="stats" aria-label="Resumen">
+    <div class="stat"><div class="l">Ganancia acumulada</div><div class="v ${m.ganancia<0?"neg":"pos"}">${money(m.ganancia)}</div></div>
+    <div class="stat"><div class="l">Ventas</div><div class="v">${m.nVentas} <span class="muted" style="font-size:13px;font-weight:500">(${m.unidades} u.)</span></div></div>
+    <div class="stat"><div class="l">Costo de lo vendido</div><div class="v">${money(m.costoVentas)}</div></div>
+    <div class="stat"><div class="l">Uso personal</div><div class="v" style="color:var(--personal)">${m.nPersonal} u. · ${money(m.personalCosto)}</div></div>
+  </section>
+  ${sinNada ? `<div class="empty"><b>Empezá cargando tu inversión</b><span>Agregá la impresora (con sus cuotas), el filamento y los insumos. Después registrá tus ventas y la app calcula la ganancia y cuánto recuperaste.</span>
+    <div class="btns"><button class="btn pri" type="button" data-act="add-inv">Agregar inversión</button><button class="btn ghost" type="button" data-go="calc">Ir a la calculadora</button></div></div>` : `
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <div class="sec-h"><h2>Últimas ventas</h2><button class="btn sm ghost" type="button" data-go="ventas">Ver todas</button></div>
+    ${ult.length ? `<div class="list">${ult.map(rowVenta).join("")}</div>` : `<div class="empty"><span>Todavía no registraste ventas.</span><button class="btn pri" type="button" data-act="add-venta">Registrar venta</button></div>`}
+  </section>`}`;
+}
+
+/* ---------- Ventas ---------- */
+function rowVenta(v){
+  const c = ventaCalc(v);
+  const sub = [fdate(v.fecha), c.cant > 1 ? `${c.cant} u.` : "", v.cliente, v.canal].filter(Boolean).map(esc).join(" · ");
+  return `<button class="row" type="button" data-edit-venta="${esc(v.id)}">
+    <span class="t">${c.personal ? `<span class="chip personal">Uso personal</span>` : ""}${esc(v.nombre || "Sin nombre")}</span>
+    <span class="r">${c.personal ? `<span class="muted">$ 0</span>` : money(c.neto)}</span>
+    <span class="s">${sub}</span>
+    <span class="rs ${c.personal ? "muted" : c.ganancia < 0 ? "neg" : "pos"}">${c.personal ? "costo " + money(c.costo) : (c.ganancia >= 0 ? "+" : "") + money(c.ganancia)}</span>
+  </button>`;
+}
+function viewVentas(){
+  let list = [...S.ventas].sort((a,b) => (b.fecha||"").localeCompare(a.fecha||"") || (b.id > a.id ? 1 : -1));
+  if(ventasFiltro === "ventas") list = list.filter(v => v.tipo !== "personal");
+  if(ventasFiltro === "personal") list = list.filter(v => v.tipo === "personal");
+  const meses = {};
+  list.forEach(v => { const k = (v.fecha || "").slice(0,7) || "sin-fecha"; (meses[k] = meses[k] || []).push(v); });
+  const mesNombre = k => { if(k === "sin-fecha") return "Sin fecha"; const [y,m] = k.split("-"); return new Date(+y, +m-1, 1).toLocaleDateString("es-AR",{month:"long",year:"numeric"}); };
+  const f = (k,l) => `<button type="button" data-filtro="${k}" aria-pressed="${ventasFiltro===k}">${l}</button>`;
+  return `${loadingNote()}${statusNote()}
+  <div class="sec-h"><h2>Ventas</h2><button class="btn sm pri" type="button" data-act="add-venta">+ Nueva</button></div>
+  <div class="filters">${f("todas","Todas")}${f("ventas","Ventas")}${f("personal","Uso personal")}</div>
+  ${!list.length ? `<div class="empty"><b>Sin registros</b><span>Registrá una venta eligiendo un producto de la calculadora, o cargá algo de uso personal sin cargo.</span><button class="btn pri" type="button" data-act="add-venta">Registrar venta</button></div>` :
+  Object.keys(meses).map(k => { const vs = meses[k]; let tot = 0, gan = 0; vs.forEach(v => { const c = ventaCalc(v); tot += c.neto; gan += c.ganancia; });
+    return `<section style="display:flex;flex-direction:column;gap:8px">
+      <div class="sec-h"><span class="eyebrow">${esc(mesNombre(k))}</span><span class="num" style="font-size:12.5px">${money(tot)} · <span class="${gan<0?"neg":"pos"}">${gan>=0?"+":""}${money(gan)}</span></span></div>
+      <div class="list">${vs.map(rowVenta).join("")}</div></section>`; }).join("")}`;
+}
+
+function sheetVenta(v){
+  const isNew = !v;
+  v = v ? {...v} : {fecha: today(), cantidad: 1, tipo: "venta", comision: S.config.comision};
+  const opts = S.prod.slice().sort((a,b) => (a.nombre||"").localeCompare(b.nombre||"")).map(p => `<option value="${esc(p.id)}" ${v.productoId===p.id?"selected":""}>${esc(p.nombre)}</option>`).join("");
+  openSheet(`<h3>${isNew ? "Registrar venta" : "Editar venta"}</h3>
+  <form id="fVenta" class="card" novalidate>
+    <div class="seg" role="group" aria-label="Tipo">
+      <button type="button" data-tipo="venta" aria-pressed="${v.tipo!=="personal"}">Venta</button>
+      <button type="button" class="p" data-tipo="personal" aria-pressed="${v.tipo==="personal"}">Uso personal ($0)</button>
+    </div>
+    <input type="hidden" id="vTipo" value="${v.tipo==="personal"?"personal":"venta"}">
+    ${S.prod.length ? `<label class="f"><span>Producto de la calculadora</span><select class="in" id="vProd"><option value="">— Otro / cargar a mano —</option>${opts}</select></label>` : `<div class="banner">Tip: guardá productos en la Calculadora para que el costo se complete solo.</div>`}
+    <label class="f"><span>Descripción</span><input class="in" id="vNombre" value="${esc(v.nombre||"")}" placeholder="Ej: Maceta low-poly" autocomplete="off"></label>
+    <div class="grid2">
+      <label class="f"><span>Fecha</span><input class="in" type="date" id="vFecha" value="${esc(v.fecha||today())}"></label>
+      <label class="f"><span>Cantidad</span><input class="in" type="number" inputmode="numeric" min="1" step="1" id="vCant" value="${esc(v.cantidad||1)}"></label>
+    </div>
+    <div class="grid2">
+      <label class="f"><span>Costo por unidad</span><input class="in" type="number" inputmode="decimal" step="any" id="vCosto" value="${esc(v.costoUnit ?? "")}" placeholder="0"></label>
+      <label class="f" id="wPrecio"><span>Precio cobrado por unidad</span><input class="in" type="number" inputmode="decimal" step="any" id="vPrecio" value="${esc(v.precioUnit ?? "")}" placeholder="0"></label>
+    </div>
+    <div class="grid2" id="wExtra">
+      <label class="f"><span>Comisión <em>(ML, MP…)</em></span><div class="unit"><input class="in" type="number" inputmode="decimal" step="any" id="vCom" value="${esc(v.comision ?? 0)}"><u>%</u></div></label>
+      <label class="f"><span>Canal</span><input class="in" id="vCanal" value="${esc(v.canal||"")}" placeholder="Instagram, ML…" list="canales"></label>
+    </div>
+    <datalist id="canales"><option value="Instagram"><option value="Mercado Libre"><option value="WhatsApp"><option value="Feria"><option value="Local"></datalist>
+    <label class="f" id="wCliente"><span>Cliente <em>(opcional)</em></span><input class="in" id="vCliente" value="${esc(v.cliente||"")}" autocomplete="off"></label>
+    <div class="ticket" id="vRes" aria-live="polite"></div>
+    <div class="btns"><button class="btn pri" type="submit">${isNew ? "Guardar" : "Guardar cambios"}</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
+    ${isNew ? "" : `<button class="btn danger" type="button" data-del="ventas" data-id="${esc(v.id)}">Borrar venta</button>`}
+  </form>`);
+  const f = $("#fVenta");
+  const upd = () => {
+    const personal = $("#vTipo").value === "personal";
+    $("#wPrecio").hidden = personal; $("#wExtra").hidden = personal; $("#wCliente").hidden = personal;
+    const c = ventaCalc({tipo: personal?"personal":"venta", cantidad: num($("#vCant").value)||1, costoUnit: $("#vCosto").value, precioUnit: $("#vPrecio").value, comision: $("#vCom").value});
+    $("#vRes").innerHTML = personal
+      ? `<div class="ln"><span>Precio</span><span>$ 0 (sin cargo)</span></div><div class="ln"><span>Material y energía consumidos</span><span>${money(c.costo)}</span></div><div class="muted" style="font-size:12.5px">No suma ingresos ni resta ganancia. Queda registrado lo que consumiste.</div>`
+      : `<div class="ln"><span>Cobrado neto</span><span>${money(c.neto)}</span></div><div class="ln"><span>Costo total</span><span>− ${money(c.costo)}</span></div><hr><div class="price"><span>Ganancia de esta venta</span><b class="${c.ganancia<0?"neg":""}" style="${c.ganancia<0?"color:var(--neg)":""}">${money(c.ganancia)}</b></div>`;
+  };
+  $$("[data-tipo]", f).forEach(b => b.addEventListener("click", () => { $("#vTipo").value = b.dataset.tipo; $$("[data-tipo]", f).forEach(x => x.setAttribute("aria-pressed", x === b)); upd(); }));
+  const sel = $("#vProd");
+  if(sel) sel.addEventListener("change", () => { const p = S.prod.find(x => x.id === sel.value); if(!p) return;
+    const c = calcular(p); $("#vNombre").value = p.nombre; $("#vCosto").value = Math.round(c.costo);
+    $("#vPrecio").value = Math.round(num(p.precioVenta) || c.precio); upd(); });
+  f.addEventListener("input", upd); upd();
+  f.addEventListener("submit", e => { e.preventDefault();
+    const personal = $("#vTipo").value === "personal";
+    const nombre = $("#vNombre").value.trim() || (sel && sel.value ? (S.prod.find(x=>x.id===sel.value)||{}).nombre : "") || "";
+    if(!nombre){ $("#vNombre").focus(); toast("Poné una descripción para la venta."); return; }
+    Store.put("ventas", {id: v.id, tipo: personal?"personal":"venta", productoId: sel ? sel.value : (v.productoId||""), nombre,
+      fecha: $("#vFecha").value || today(), cantidad: Math.max(1, Math.round(num($("#vCant").value)||1)),
+      costoUnit: num($("#vCosto").value), precioUnit: personal ? 0 : num($("#vPrecio").value), comision: personal ? 0 : num($("#vCom").value),
+      canal: personal ? "" : $("#vCanal").value.trim(), cliente: personal ? "" : $("#vCliente").value.trim()});
+    closeSheet(); toast(personal ? "Uso personal registrado" : "Venta guardada"); });
+}
+
+/* ---------- Calculadora ---------- */
+function defaultCalc(){ return {id:null, nombre:"", gramos:"", horas:"", minutos:"", insumos:"", postHoras:"", margen:"", precioVenta:""}; }
+function field(id, label, val, unit, extra=""){
+  return `<label class="f"><span>${label}</span><div class="unit"><input class="in" type="number" inputmode="decimal" step="any" min="0" id="${id}" value="${esc(val)}" ${extra}><u>${unit}</u></div></label>`;
+}
+function viewCalc(){
+  if(!calc) calc = defaultCalc();
+  const c = calc;
+  return `${loadingNote()}
+  <div class="sec-h"><h2>Calculadora 3D</h2>${c.id ? `<button class="btn sm ghost" type="button" data-act="calc-new">Nuevo cálculo</button>` : ""}</div>
+  <form id="calcForm" class="card" novalidate>
+    ${c.id ? `<span class="chip acc" style="align-self:flex-start">Editando producto guardado</span>` : ""}
+    <label class="f"><span>Nombre del producto</span><input class="in" id="cNombre" value="${esc(c.nombre)}" placeholder="Ej: Llavero personalizado" autocomplete="off"></label>
+    <fieldset><legend>Impresión</legend>
+      <div class="grid3">
+        ${field("cGramos","Filamento","" + c.gramos,"g")}
+        ${field("cHoras","Tiempo","" + c.horas,"h")}
+        ${field("cMin","y","" + c.minutos,"min")}
+      </div>
+    </fieldset>
+    <fieldset><legend>Extras</legend>
+      <div class="grid2">
+        ${field("cInsumos","Insumos <em>(argollas, pintura, bolsa)</em>","" + c.insumos,"$")}
+        ${field("cPost","Post-proceso <em>(lijado, armado)</em>","" + c.postHoras,"h")}
+      </div>
+      <div class="grid2">
+        ${field("cMargen","Margen de ganancia","" + c.margen,"%",`placeholder="${esc(S.config.margen)}"`)}
+        ${field("cPrecioV","Tu precio de venta <em>(opcional)</em>","" + c.precioVenta,"$")}
+      </div>
+    </fieldset>
+    <div class="muted" style="font-size:12px">Usa tus ajustes: filamento ${money(S.config.filamentoKg)}/kg · luz ${money(S.config.kwh)}/kWh · ${esc(S.config.watts)} W · fallas ${esc(S.config.fallas)}%${num(S.config.comision)?` · comisión ${esc(S.config.comision)}%`:""}. <button type="button" class="btn sm ghost" data-go="ajustes" style="margin-top:6px">Cambiar ajustes</button></div>
+  </form>
+  <div class="ticket" id="calcOut" aria-live="polite"></div>
+  <div class="btns">
+    <button class="btn pri" type="button" data-act="calc-save">${c.id ? "Guardar cambios" : "Guardar producto"}</button>
+    <button class="btn ghost" type="button" data-act="calc-sell">Registrar venta</button>
+  </div>
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <div class="sec-h"><h2>Mis productos</h2><span class="muted" id="prodCount"></span></div>
+    <div id="prodList"></div>
+  </section>`;
+}
+function readCalc(){
+  if(!$("#calcForm")) return;
+  Object.assign(calc, {nombre: $("#cNombre").value, gramos: $("#cGramos").value, horas: $("#cHoras").value, minutos: $("#cMin").value,
+    insumos: $("#cInsumos").value, postHoras: $("#cPost").value, margen: $("#cMargen").value, precioVenta: $("#cPrecioV").value});
+}
+function updateCalc(){
+  const out = $("#calcOut"); if(!out) return;
+  const r = calcular(calc); const com = num(S.config.comision);
+  const pv = num(calc.precioVenta);
+  const gananciaPv = pv ? pv*(1-com/100) - r.costo : null;
+  const hs = Math.floor(r.horas), mn = Math.round((r.horas - hs)*60);
+  out.innerHTML = `
+    <div class="ln"><span>Filamento (${esc(num(calc.gramos))} g)</span><span>${money(r.material)}</span></div>
+    <div class="ln"><span>Luz (${hs} h ${mn} min)</span><span>${money(r.energia)}</span></div>
+    <div class="ln"><span>Desgaste de máquina</span><span>${money(r.desgaste)}</span></div>
+    <div class="ln"><span>Insumos</span><span>${money(r.insumos)}</span></div>
+    <div class="ln"><span>Mano de obra</span><span>${money(r.manoObra)}</span></div>
+    <div class="ln"><span>Margen por fallas (${esc(S.config.fallas)}%)</span><span>${money(r.fallas)}</span></div>
+    <hr><div class="ln tot"><span>Costo de producción</span><span>${money(r.costo)}</span></div>
+    <div class="price"><span>Precio sugerido<br><small class="muted">+${esc(r.margen)}% ganancia${com?` · incluye ${esc(com)}% comisión`:""}</small></span><b>${money(r.precio)}</b></div>
+    <div class="ln"><span>Ganancia por unidad</span><span class="pos">${money(r.ganancia)}</span></div>
+    ${gananciaPv !== null ? `<hr><div class="ln tot"><span>Con tu precio de ${money(pv)}</span><span class="${gananciaPv<0?"neg":"pos"}">${gananciaPv>=0?"+":""}${money(gananciaPv)}</span></div>` : ""}`;
+}
+function renderProdList(){
+  const el = $("#prodList"); if(!el) return;
+  $("#prodCount").textContent = S.prod.length ? S.prod.length + (S.prod.length === 1 ? " producto" : " productos") : "";
+  if(!S.prod.length){ el.innerHTML = `<div class="empty"><span>Cuando guardes un cálculo aparece acá, listo para usar al registrar una venta.</span></div>`; return; }
+  const vendidos = {}; S.ventas.forEach(v => { if(v.productoId && v.tipo !== "personal") vendidos[v.productoId] = (vendidos[v.productoId]||0) + num(v.cantidad); });
+  el.innerHTML = `<div class="list">${S.prod.slice().sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||"")).map(p => { const r = calcular(p); const pv = num(p.precioVenta) || r.precio;
+    return `<button class="row" type="button" data-edit-prod="${esc(p.id)}">
+      <span class="t">${esc(p.nombre || "Sin nombre")}</span><span class="r">${money(pv)}</span>
+      <span class="s">${esc(num(p.gramos))} g · ${esc(num(p.horas))} h ${esc(num(p.minutos))} min${vendidos[p.id] ? ` · ${vendidos[p.id]} vendidos` : ""}</span>
+      <span class="rs muted">costo ${money(r.costo)}</span></button>`; }).join("")}</div>
+    <div class="muted" style="font-size:12px">Tocá un producto para editarlo, venderlo o borrarlo. El costo se recalcula si cambiás los ajustes.</div>`;
+}
+function sheetProd(p){
+  const r = calcular(p); const pv = num(p.precioVenta) || r.precio;
+  openSheet(`<h3>${esc(p.nombre || "Producto")}</h3>
+    <div class="ticket"><div class="ln"><span>Costo de producción</span><span>${money(r.costo)}</span></div>
+    <div class="ln"><span>Precio de venta</span><span>${money(pv)}</span></div>
+    <div class="ln tot"><span>Ganancia por unidad</span><span class="pos">${money(pv*(1-num(S.config.comision)/100) - r.costo)}</span></div></div>
+    <div class="btns"><button class="btn pri" type="button" data-sell-prod="${esc(p.id)}">Registrar venta</button>
+    <button class="btn" type="button" data-personal-prod="${esc(p.id)}" style="color:var(--personal)">Uso personal</button></div>
+    <div class="btns"><button class="btn ghost" type="button" data-calc-prod="${esc(p.id)}">Editar en calculadora</button></div>
+    <button class="btn danger" type="button" data-del="prod" data-id="${esc(p.id)}">Borrar producto</button>`);
+}
+function ventaDesdeProducto(p, personal){
+  const r = calcular(p);
+  sheetVenta(null);
+  if(personal){ const b = $('[data-tipo="personal"]'); b && b.click(); }
+  const sel = $("#vProd"); if(sel){ sel.value = p.id; sel.dispatchEvent(new Event("change")); }
+  else { $("#vNombre").value = p.nombre || ""; $("#vCosto").value = Math.round(r.costo); $("#vPrecio").value = Math.round(num(p.precioVenta)||r.precio); $("#fVenta").dispatchEvent(new Event("input")); }
+}
+
+/* ---------- Inversiones ---------- */
+function viewInv(){
+  const m = metricas();
+  const porTipo = {}; S.inv.forEach(i => { porTipo[i.tipo] = (porTipo[i.tipo]||0) + invPagado(i); });
+  const list = [...S.inv].sort((a,b) => (b.fecha||"").localeCompare(a.fecha||""));
+  return `${loadingNote()}${statusNote()}
+  <div class="sec-h"><h2>Inversión y costos</h2><button class="btn sm pri" type="button" data-act="add-inv">+ Nueva</button></div>
+  <section class="stats">
+    <div class="stat"><div class="l">Pagado hasta hoy</div><div class="v">${money(m.invertido)}</div></div>
+    <div class="stat"><div class="l">Cuotas por pagar</div><div class="v warnc">${money(m.pendiente)}</div></div>
+  </section>
+  ${Object.keys(porTipo).length ? `<div class="filters" aria-label="Por categoría">${Object.keys(INV_TIPOS).filter(k=>porTipo[k]).map(k => `<span class="chip" style="font-size:12px;padding:4px 10px">${INV_TIPOS[k]} <b class="num">${money(porTipo[k])}</b></span>`).join("")}</div>` : ""}
+  ${!list.length ? `<div class="empty"><b>Cargá lo que invertiste</b><span>La impresora (en cuotas o al contado), rollos de filamento, boletas de luz, insumos, herramientas…</span><button class="btn pri" type="button" data-act="add-inv">Agregar inversión</button></div>` :
+  `<div class="list">${list.map(i => { const cuotas = num(i.cuotas) > 0; const pag = Math.min(num(i.pagadas), num(i.cuotas));
+    return `<button class="row" type="button" data-edit-inv="${esc(i.id)}">
+      <span class="t"><span class="chip">${INV_TIPOS[i.tipo]||"Otro"}</span>${esc(i.desc || INV_TIPOS[i.tipo])}</span>
+      <span class="r">${money(invPagado(i))}</span>
+      <span class="s">${fdate(i.fecha)}${cuotas ? ` · cuota ${pag}/${num(i.cuotas)} de ${money(i.montoCuota)}` : ""}</span>
+      <span class="rs">${cuotas ? (pag >= num(i.cuotas) ? `<span class="pos">pagada</span>` : `<span class="warnc">faltan ${money(invTotal(i)-invPagado(i))}</span>`) : ""}</span>
+    </button>`; }).join("")}</div>`}
+  ${S.inv.some(i => num(i.cuotas) > num(i.pagadas)) ? `<div class="muted" style="font-size:12.5px">Cada mes, abrí la compra en cuotas y tocá “Pagué una cuota” para que el recupero se actualice.</div>` : ""}`;
+}
+function sheetInv(i){
+  const isNew = !i;
+  i = i ? {...i} : {tipo:"filamento", fecha: today()};
+  const t = (k) => `<option value="${k}" ${i.tipo===k?"selected":""}>${INV_TIPOS[k]}</option>`;
+  openSheet(`<h3>${isNew ? "Nueva inversión" : "Editar inversión"}</h3>
+  <form id="fInv" class="card" novalidate>
+    <div class="grid2">
+      <label class="f"><span>Tipo</span><select class="in" id="iTipo">${Object.keys(INV_TIPOS).map(t).join("")}</select></label>
+      <label class="f"><span>Fecha</span><input class="in" type="date" id="iFecha" value="${esc(i.fecha||today())}"></label>
+    </div>
+    <label class="f"><span>Descripción</span><input class="in" id="iDesc" value="${esc(i.desc||"")}" placeholder="Ej: 3 rollos PLA 1 kg" autocomplete="off"></label>
+    <div class="seg" role="group" aria-label="Forma de pago" id="iPagoSeg">
+      <button type="button" data-pago="contado" aria-pressed="${!(num(i.cuotas)>0)}">Contado</button>
+      <button type="button" data-pago="cuotas" aria-pressed="${num(i.cuotas)>0}">En cuotas</button>
+    </div>
+    <div id="wContado">${field("iMonto","Monto","" + (i.monto ?? ""),"$")}</div>
+    <div id="wCuotas" class="grid3">
+      ${field("iCuota","Valor cuota","" + (i.montoCuota ?? ""),"$")}
+      ${field("iNCuotas","Cuotas","" + (i.cuotas ?? ""),"#")}
+      ${field("iPagadas","Pagadas","" + (i.pagadas ?? 0),"#")}
+    </div>
+    <div class="ticket" id="iRes"></div>
+    ${!isNew && num(i.cuotas) > num(i.pagadas) ? `<button class="btn" type="button" id="iPagar">✓ Pagué una cuota</button>` : ""}
+    <div class="btns"><button class="btn pri" type="submit">${isNew ? "Guardar" : "Guardar cambios"}</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
+    ${isNew ? "" : `<button class="btn danger" type="button" data-del="inv" data-id="${esc(i.id)}">Borrar inversión</button>`}
+  </form>`);
+  const f = $("#fInv"); let pago = num(i.cuotas) > 0 ? "cuotas" : "contado";
+  const upd = () => {
+    $("#wContado").hidden = pago === "cuotas"; $("#wCuotas").hidden = pago !== "cuotas";
+    if(pago === "cuotas"){ const c = num($("#iCuota").value), n = num($("#iNCuotas").value), p = Math.min(num($("#iPagadas").value), n);
+      $("#iRes").hidden = false;
+      $("#iRes").innerHTML = `<div class="ln"><span>Total financiado</span><span>${money(c*n)}</span></div><div class="ln"><span>Pagado (${p} cuotas)</span><span>${money(c*p)}</span></div><div class="ln tot"><span>Resta pagar</span><span class="warnc">${money(c*(n-p))}</span></div>`;
+    } else $("#iRes").hidden = true;
+  };
+  $$("[data-pago]", f).forEach(b => b.addEventListener("click", () => { pago = b.dataset.pago; $$("[data-pago]", f).forEach(x => x.setAttribute("aria-pressed", x === b)); upd(); }));
+  $("#iTipo").addEventListener("change", () => { if($("#iTipo").value === "maquina" && isNew){ const b = $('[data-pago="cuotas"]', f); b.click(); } });
+  f.addEventListener("input", upd); upd();
+  const pagar = $("#iPagar"); if(pagar) pagar.addEventListener("click", () => { $("#iPagadas").value = Math.min(num($("#iPagadas").value) + 1, num($("#iNCuotas").value)); upd(); f.requestSubmit(); });
+  f.addEventListener("submit", e => { e.preventDefault();
+    const tipo = $("#iTipo").value; const rec = {id: i.id, tipo, fecha: $("#iFecha").value || today(), desc: $("#iDesc").value.trim()};
+    if(pago === "cuotas"){ rec.montoCuota = num($("#iCuota").value); rec.cuotas = Math.round(num($("#iNCuotas").value)); rec.pagadas = Math.min(Math.round(num($("#iPagadas").value)), rec.cuotas); rec.monto = 0;
+      if(!rec.montoCuota || !rec.cuotas){ toast("Completá el valor y la cantidad de cuotas."); return; } }
+    else { rec.monto = num($("#iMonto").value); rec.cuotas = 0; rec.montoCuota = 0; rec.pagadas = 0; if(!rec.monto){ toast("Poné el monto que invertiste."); $("#iMonto").focus(); return; } }
+    Store.put("inv", rec); closeSheet(); toast("Inversión guardada"); });
+}
+
+/* ---------- Ajustes ---------- */
+function viewAjustes(){
+  const c = S.config;
+  const hora = num(c.vidaUtilHs) ? num(c.maquinaValor)/num(c.vidaUtilHs) : 0;
+  return `<div class="sec-h"><h2>Ajustes de costos</h2></div>
+  <form id="cfgForm" class="card" novalidate>
+    <fieldset><legend>Materiales y energía</legend>
+      <div class="grid2">${field("sFil","Filamento por kg", c.filamentoKg, "$")}${field("sKwh","Precio de la luz", c.kwh, "$/kWh")}</div>
+      ${field("sW","Consumo de la impresora", c.watts, "W")}
+    </fieldset>
+    <fieldset><legend>Máquina</legend>
+      <div class="grid2">${field("sMaq","Valor de la impresora", c.maquinaValor, "$")}${field("sVida","Vida útil estimada", c.vidaUtilHs, "h")}</div>
+      <div class="muted" style="font-size:12.5px">Desgaste: <b class="num">${money(hora)}</b> por hora de impresión.</div>
+    </fieldset>
+    <fieldset><legend>Trabajo y precios</legend>
+      <div class="grid2">${field("sMO","Tu hora de trabajo", c.manoObraHora, "$/h")}${field("sFallas","Margen por fallas", c.fallas, "%")}</div>
+      <div class="grid2">${field("sMargen","Ganancia sobre costo", c.margen, "%")}${field("sCom","Comisión de venta", c.comision, "%")}</div>
+    </fieldset>
+    <button class="btn pri" type="submit">Guardar ajustes</button>
+  </form>
+  <section class="card">
+    <h3 style="font-size:17px">Copia de seguridad</h3>
+    <span class="muted" style="font-size:13px">${S.mode === "db" ? "Tus datos se guardan en tu cuenta y los ves desde el celu o la compu." : "Tus datos se guardan solo en este navegador. Exportá una copia de vez en cuando."}</span>
+    <div class="btns"><button class="btn ghost" type="button" data-act="export">Exportar datos</button><button class="btn ghost" type="button" data-act="import">Importar copia</button></div>
+    <div id="exportBox"></div>
+  </section>
+  <section class="banner">
+    <b>¿Cómo se calcula?</b><br>
+    <b>Costo</b> = filamento (g × $/kg) + luz (h × W × $/kWh) + desgaste (h × valor ÷ vida útil) + insumos + mano de obra, más el % de fallas.
+    <b>Ganancia de una venta</b> = lo cobrado menos comisión, menos el costo.
+    <b>Recupero</b> = todo lo cobrado en ventas ÷ lo que ya pagaste de tus inversiones (cuotas pagadas incluidas). El uso personal se registra a $0 y no cuenta como ingreso.
+  </section>`;
+}
+function bindAjustes(){
+  const f = $("#cfgForm"); if(!f || f.dataset.bound) return; f.dataset.bound = "1";
+  f.addEventListener("submit", e => { e.preventDefault();
+    Object.assign(S.config, {filamentoKg:num($("#sFil").value), kwh:num($("#sKwh").value), watts:num($("#sW").value), maquinaValor:num($("#sMaq").value),
+      vidaUtilHs:num($("#sVida").value), manoObraHora:num($("#sMO").value), fallas:num($("#sFallas").value), margen:num($("#sMargen").value), comision:num($("#sCom").value)});
+    Store.saveConfig(); });
+}
+async function exportar(){
+  const data = JSON.stringify({app:"gestion-printchska", version:1, exportado:new Date().toISOString(), config:S.config, inv:S.inv, prod:S.prod, ventas:S.ventas}, null, 1);
+  const name = "printchska-" + today() + ".json";
+  let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch(e){}
+  if(dl){ try { await dl.save({filename:name, data}); toast("Copia exportada"); return; } catch(e){ if(e && e.code === "declined") return; } }
+  else if(!window.claude){ try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data],{type:"application/json"})); a.download = name; a.click(); toast("Copia exportada"); return; } catch(e){} }
+  const box = $("#exportBox"); if(box){ box.innerHTML = `<label class="f"><span>Copiá este texto y guardalo</span><textarea class="in" id="exportTxt" readonly></textarea></label><button class="btn sm" type="button" data-act="copy">Copiar</button>`; $("#exportTxt").value = data; }
+}
+async function importar(text){
+  let d; try { d = JSON.parse(text); } catch(e){ toast("El archivo no es una copia válida."); return; }
+  if(!d || (!d.inv && !d.ventas && !d.prod)){ toast("El archivo no es una copia de PrintChska."); return; }
+  toast("Importando…");
+  if(d.config){ S.config = {...DEFAULT_CONFIG, ...d.config}; await Store.saveConfig(); }
+  for(const k of ["inv","prod","ventas"]) for(const x of (d[k]||[])){ if(x && typeof x === "object"){ const exists = S[k].some(y => y.id === x.id); if(!exists) await Store.put(k, {...x}); } }
+  toast("Copia importada");
+}
+
+/* ---------- hoja inferior ---------- */
+let lastFocus = null;
+function openSheet(html){
+  lastFocus = document.activeElement;
+  $("#sheetRoot").innerHTML = `<div class="sheet-bg" data-bg><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`;
+  const first = $("#sheetRoot .sheet input:not([type=hidden]), #sheetRoot .sheet button"); if(first && window.matchMedia("(pointer:fine)").matches) first.focus();
+  document.body.style.overflow = "hidden";
+}
+function closeSheet(){ $("#sheetRoot").innerHTML = ""; document.body.style.overflow = ""; if(lastFocus && lastFocus.focus) try{ lastFocus.focus({preventScroll:true}); }catch(e){} }
+
+/* ---------- eventos ---------- */
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if(b) setTab(b.dataset.tab); });
+$("#fab").addEventListener("click", () => tab === "inversiones" ? sheetInv(null) : sheetVenta(null));
+document.addEventListener("keydown", e => { if(e.key === "Escape" && $("#sheetRoot").innerHTML) closeSheet(); });
+$("#importFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => importar(String(r.result)); r.readAsText(f); e.target.value = ""; });
+
+document.addEventListener("input", e => { if(e.target.closest("#calcForm")){ readCalc(); updateCalc(); } });
+
+document.addEventListener("click", e => {
+  const t = e.target;
+  if(t.matches("[data-bg]")){ closeSheet(); return; }
+  const go = t.closest("[data-go]"); if(go){ closeSheet(); setTab(go.dataset.go); return; }
+  if(t.closest("[data-close]")){ closeSheet(); return; }
+  const fl = t.closest("[data-filtro]"); if(fl){ ventasFiltro = fl.dataset.filtro; render(); return; }
+  const ev = t.closest("[data-edit-venta]"); if(ev){ const v = S.ventas.find(x => x.id === ev.dataset.editVenta); if(v) sheetVenta(v); return; }
+  const ei = t.closest("[data-edit-inv]"); if(ei){ const i = S.inv.find(x => x.id === ei.dataset.editInv); if(i) sheetInv(i); return; }
+  const ep = t.closest("[data-edit-prod]"); if(ep){ const p = S.prod.find(x => x.id === ep.dataset.editProd); if(p) sheetProd(p); return; }
+  const sp = t.closest("[data-sell-prod]"); if(sp){ const p = S.prod.find(x => x.id === sp.dataset.sellProd); if(p) ventaDesdeProducto(p, false); return; }
+  const pp = t.closest("[data-personal-prod]"); if(pp){ const p = S.prod.find(x => x.id === pp.dataset.personalProd); if(p) ventaDesdeProducto(p, true); return; }
+  const cp = t.closest("[data-calc-prod]"); if(cp){ const p = S.prod.find(x => x.id === cp.dataset.calcProd); if(p){ calc = {...defaultCalc(), ...p}; closeSheet(); tab = "calc"; lsSet(LS_TAB, tab); render(true); window.scrollTo(0,0); } return; }
+  const del = t.closest("[data-del]"); if(del){
+    if(!del.classList.contains("armed")){ del.classList.add("armed"); del.dataset.label = del.textContent; del.textContent = "Tocá de nuevo para confirmar"; setTimeout(() => { if(del.isConnected){ del.classList.remove("armed"); del.textContent = del.dataset.label; } }, 4000); return; }
+    const kind = del.dataset.del, id = del.dataset.id;
+    if(kind === "prod" && calc && calc.id === id) calc = defaultCalc();
+    Store.del(kind, id); closeSheet(); toast("Borrado"); return; }
+  const act = t.closest("[data-act]"); if(!act) return;
+  const a = act.dataset.act;
+  if(a === "add-venta") sheetVenta(null);
+  else if(a === "add-inv") sheetInv(null);
+  else if(a === "calc-new"){ calc = defaultCalc(); render(true); }
+  else if(a === "calc-save"){ readCalc(); if(!calc.nombre.trim()){ toast("Poné un nombre al producto."); $("#cNombre").focus(); return; }
+    const rec = {...calc, nombre: calc.nombre.trim()}; Store.put("prod", rec).then(id => { calc.id = id; render(true); }); toast(calc.id ? "Producto actualizado" : "Producto guardado"); }
+  else if(a === "calc-sell"){ readCalc(); const r = calcular(calc); sheetVenta(null);
+    const sel = $("#vProd"); if(sel && calc.id){ sel.value = calc.id; }
+    $("#vNombre").value = calc.nombre || ""; $("#vCosto").value = Math.round(r.costo); $("#vPrecio").value = Math.round(num(calc.precioVenta) || r.precio); $("#fVenta").dispatchEvent(new Event("input")); }
+  else if(a === "export") exportar();
+  else if(a === "import") $("#importFile").click();
+  else if(a === "copy"){ const ta = $("#exportTxt"); if(!ta) return; const p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(ta.value) : Promise.reject();
+    p.then(() => toast("Copiado"), () => { ta.focus(); ta.select(); toast("Seleccionado: copialo con Copiar"); }); }
+});
+
+// re-vincular ajustes tras cada render
+const obs = new MutationObserver(() => bindAjustes()); obs.observe($("#view"), {childList:true});
+
+render(true);
+Store.init();
+})();
+</script>
+
+</body></html>
