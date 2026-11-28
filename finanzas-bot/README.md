@@ -1,6 +1,6 @@
-# 💰 Bot de Finanzas Personales para WhatsApp
+# 💰 Bot de Finanzas Personales (Telegram / WhatsApp)
 
-Asistente que registra tus finanzas conversando por WhatsApp, en español rioplatense:
+Asistente que registra tus finanzas conversando por **Telegram** (recomendado) o WhatsApp, en español rioplatense:
 cuentas, gastos, ingresos, transferencias, presupuestos y reportes.
 
 ```
@@ -35,7 +35,7 @@ bot › 💸 Gasto registrado · #12
 - ✅ Respuesta inmediata `200` a Meta y procesamiento en segundo plano.
 - ✅ Importes en centavos enteros (sin errores de redondeo).
 - ✅ Datos aislados por número de teléfono (multiusuario).
-- ✅ 60 tests automatizados.
+- ✅ 70 tests automatizados.
 
 ## 🚀 Probalo en 1 minuto (sin WhatsApp)
 
@@ -47,7 +47,29 @@ python -m app.cli          # simulador interactivo en la terminal
 pytest                     # corre los tests
 ```
 
+## ✈️ Usarlo en Telegram (recomendado, 5 minutos)
+
+1. En Telegram, abrí **@BotFather** → `/newbot` → elegí un nombre y un usuario terminado en `bot`.
+   Te da un **token** (`123456:ABC...`).
+2. Configurá el `.env`:
+   ```bash
+   cp .env.example .env      # y pegá el token en TELEGRAM_TOKEN
+   ```
+3. Arrancalo:
+   ```bash
+   python -m app.telegram_bot          # o: docker compose up -d
+   ```
+4. Escribile `/start` a tu bot. Te va a contestar que es privado y te dice **tu ID**: ponelo en
+   `TELEGRAM_ALLOWED_IDS` y reiniciá. Desde ahí, solo vos podés usarlo.
+
+No necesita dominio, HTTPS ni abrir puertos (usa *long polling*): corre en tu compu, un VPS,
+una Raspberry Pi o cualquier servicio que mantenga un proceso encendido.
+
 ## 📱 Conectarlo a WhatsApp (Cloud API oficial de Meta)
+
+> ⚠️ Meta exige **verificar el negocio** (documentación fiscal y sitio web) incluso para el número de prueba
+> (error `131031 Business Account locked`). Para uso personal, Telegram es mucho más simple.
+
 
 1. **Creá la app**: entrá a <https://developers.facebook.com/apps> → *Crear app* → tipo **Empresa** → agregá el producto **WhatsApp**.
 2. **Datos de la API**: en *WhatsApp → Configuración de la API* copiá el **Phone number ID** y un **token de acceso**.
@@ -123,7 +145,8 @@ CORREGIR
 ```
 finanzas-bot/
 ├── app/
-│   ├── main.py        # FastAPI: webhook GET (verificación) y POST (mensajes)
+│   ├── telegram_bot.py # Bot de Telegram (long polling, botones inline, documentos)
+│   ├── main.py        # FastAPI: webhook de WhatsApp GET (verificación) y POST (mensajes)
 │   ├── whatsapp.py    # Cliente Cloud API: texto, botones, documentos, firma
 │   ├── handlers.py    # Intención → respuesta formateada para WhatsApp
 │   ├── parser.py      # Lenguaje natural → intención (montos, fechas, verbos)

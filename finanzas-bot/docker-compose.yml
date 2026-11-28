@@ -1,6 +1,19 @@
 services:
-  bot:
+  # Bot de Telegram (recomendado): no necesita puertos ni dominio.
+  telegram:
     build: .
+    command: ["python", "-m", "app.telegram_bot"]
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/finanzas.db
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  # Bot de WhatsApp (opcional): docker compose --profile whatsapp up -d
+  whatsapp:
+    build: .
+    profiles: ["whatsapp"]
     env_file: .env
     environment:
       DATABASE_URL: sqlite:////app/data/finanzas.db

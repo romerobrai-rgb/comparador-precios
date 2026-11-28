@@ -43,6 +43,12 @@ class Settings:
         default_factory=lambda: _csv(os.getenv("ALLOWED_NUMBERS", ""))
     )
 
+    # Telegram (más simple: creá el bot con @BotFather y pegá el token)
+    telegram_token: str = os.getenv("TELEGRAM_TOKEN", "")
+    telegram_allowed_ids: list[str] = field(
+        default_factory=lambda: _csv(os.getenv("TELEGRAM_ALLOWED_IDS", ""))
+    )
+
     # Base de datos (SQLite por defecto; acepta PostgreSQL)
     database_url: str = os.getenv("DATABASE_URL", "sqlite:///./finanzas.db")
 
