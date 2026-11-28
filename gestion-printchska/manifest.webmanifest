@@ -1,2 +1,17 @@
-{"name":"Gestión PrintChska","short_name":"PrintChska","start_url":".","display":"standalone","background_color":"#F2F5F4","theme_color":"#0B7A6E","lang":"es-AR",
-"icons":[{"src":"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B7A6E'/%3E%3Cpath d='M14 22h36M14 30h36M14 38h36M14 46h36' stroke='%23fff' stroke-opacity='.35' stroke-width='3'/%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}
+{
+  "name": "Gestión PrintChska",
+  "short_name": "PrintChska",
+  "description": "Control de ventas, costos e inversión de impresión 3D",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F5F4",
+  "theme_color": "#0B7A6E",
+  "lang": "es-AR",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

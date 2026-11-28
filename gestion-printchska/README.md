@@ -9,5 +9,5 @@ App móvil para llevar el control de ventas de impresión 3D.
 
 ## Archivos
 - `app.html`: fuente (publicada como Artifact de Claude, guarda en tu cuenta).
-- `index.html`: versión independiente (generada con `./build.sh`), guarda en el navegador. Se puede subir a GitHub Pages y "Agregar a pantalla de inicio" en el celular.
+- `index.html`: versión instalable (generada con `./build.sh`), guarda en el navegador. Publicada en GitHub Pages: https://romerobrai-rgb.github.io/comparador-precios/gestion-printchska/
 - Exportar/Importar copia de seguridad en JSON desde Ajustes.
